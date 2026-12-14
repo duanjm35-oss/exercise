@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>普通話第三聲變調抽卡樂園</title>
+  <!-- 備援單層手寫風格字體（僅在未安裝 Putonghua Capital Pinyin 的裝置上作為備援，確保不會出現英文雙層 a） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-top: #cbeeff;
+      --sky-bottom: #fff6d6;
+      --wood-bar: #ffb74d;
+      --wood-bar-dark: #f57c00;
+      --primary: #2994f2;
+      --primary-dark: #1572c7;
+      --accent: #ff7043;
+      --accent-dark: #e64a19;
+      --mint: #43b581;
+      --mint-dark: #2f8f63;
+      --ink: #2b2d42;
+      --muted: #6b7280;
+      --paper: #ffffff;
+      --paper-line: #dceefb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, #eaf7ff 52%, var(--sky-bottom) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* 嚴格指定 Putonghua Capital Pinyin，絕不使用 Arial 等英文雙層 a 字體 */
+    .pinyin {
+      font-family:
+        "Putonghua Capital Pinyin",
+        "Putonghua capital pinyin",
+        "PutonghuaCapitalPinyin",
+        "Putonghua Pinyin",
+        "Andika",
+        "Century Gothic",
+        "Comic Sans MS",
+        sans-serif !important;
+      font-weight: 400 !important;
+      font-style: normal !important;
+      font-variant-ligatures: none;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+    }
+
+    /* 漢字使用清晰楷體，符合小學課堂認字習慣 */
+    .hanzi {
+      font-family: "DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", "標楷體", serif;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+    }
+
+    /* 頂部標題與關卡切換列 */
+    .top-bar {
+      width: 100%;
+      max-width: 1120px;
+      margin: 16px auto 8px;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: #ffca28;
+      box-shadow: 0 4px 0 #e0a800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .title-text h1 {
+      font-size: 1.55rem;
+      color: #1565c0;
+      letter-spacing: 2px;
+    }
+
+    .title-text p {
+      font-size: 0.92rem;
+      color: #546e7a;
+      margin-top: 2px;
+    }
+
+    .level-tabs {
+      display: flex;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 6px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(21, 101, 192, 0.12);
+    }
+
+    .level-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #455a64;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .level-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 0 var(--primary-dark);
+    }
+
+    .level-btn.hard.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 0 var(--accent-dark);
+    }
+
+    /* 關卡小提示條 */
+    .tip-banner {
+      width: calc(100% - 40px);
+      max-width: 1080px;
+      margin: 6px auto 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid #90caf9;
+      border-radius: 18px;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 1rem;
+      box-shadow: 0 4px 12px rgba(21, 101, 192, 0.08);
+    }
+
+    .tip-banner.hard-mode {
+      border-color: #ffab91;
+    }
+
+    .progress-pill {
+      background: #fff3cd;
+      color: #9a5b00;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid #ffe082;
+      white-space: nowrap;
+    }
+
+    /* 主要抽卡舞台 */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    /* 筆記本裝訂孔共用樣式 */
+    .notebook-card {
+      position: relative;
+      background: var(--paper);
+      border-radius: 22px;
+      padding-top: 38px;
+      box-shadow:
+        0 14px 30px rgba(30, 58, 138, 0.14),
+        0 4px 0 rgba(148, 163, 184, 0.45);
+      border: 3px solid #dbeafe;
+    }
+
+    .spiral-holes {
+      position: absolute;
+      top: 12px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .hole {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #cbeeff;
+      border: 2px solid #90caf9;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 左側牌疊 */
+    .deck-wrapper {
+      position: relative;
+      height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck-layer {
+      position: absolute;
+      width: 100%;
+      max-width: 420px;
+      height: 320px;
+      border-radius: 22px;
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      transition: transform 0.25s ease;
+    }
+
+    .deck-layer.layer-3 {
+      transform: translate(-10px, 12px) rotate(-1.5deg);
+      background: #e2e8f0;
+    }
+
+    .deck-layer.layer-2 {
+      transform: translate(-5px, 6px) rotate(-0.7deg);
+      background: #f8fafc;
+    }
+
+    .deck-top {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 420px;
+      height: 320px;
+      cursor: pointer;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          #ffffff 0px,
+          #ffffff 32px,
+          var(--paper-line) 32px,
+          var(--paper-line) 34px
+        );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .deck-top:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 34px rgba(41, 148, 242, 0.22);
+    }
+
+    .deck-top:active {
+      transform: scale(0.98);
+    }
+
+    .deck-top.empty {
+      cursor: default;
+      opacity: 0.65;
+      background: #f8fafc;
+    }
+
+    .deck-badge {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px dashed #64b5f6;
+      border-radius: 20px;
+      padding: 18px 28px;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(21, 101, 192, 0.08);
+    }
+
+    .deck-badge .big-emoji {
+      font-size: 2.6rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .deck-badge .deck-label {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #1565c0;
+    }
+
+    .deck-badge .deck-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* 洗牌動畫 */
+    .shuffling .deck-layer.layer-3 {
+      animation: shuffleLeft 0.45s ease;
+    }
+    .shuffling .deck-layer.layer-2 {
+      animation: shuffleRight 0.45s ease;
+    }
+    .shuffling .deck-top {
+      animation: shuffleBounce 0.45s ease;
+    }
+
+    @keyframes shuffleLeft {
+      0%, 100% { transform: translate(-10px, 12px) rotate(-1.5deg); }
+      50% { transform: translate(-34px, 4px) rotate(-6deg); }
+    }
+    @keyframes shuffleRight {
+      0%, 100% { transform: translate(-5px, 6px) rotate(-0.7deg); }
+      50% { transform: translate(26px, 2px) rotate(5deg); }
+    }
+    @keyframes shuffleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px) scale(1.02); }
+    }
+
+    /* 右側抽出的大詞卡 */
+    .drawn-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+    }
+
+    .drawn-card {
+      width: 100%;
+      max-width: 480px;
+      min-height: 320px;
+      padding: 46px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #ffffff;
+      border-color: #ffd54f;
+      box-shadow:
+        0 18px 36px rgba(245, 124, 0, 0.14),
+        0 6px 0 #ffe082;
+    }
+
+    .drawn-card.pop {
+      animation: cardPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateX(-45px) scale(0.9) rotate(-3deg); }
+      100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+    }
+
+    .placeholder-state {
+      color: #90a4ae;
+      font-size: 1.25rem;
+      line-height: 1.8;
+    }
+
+    .placeholder-state span {
+      font-size: 2.8rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .card-pinyin {
+      font-size: 3.6rem;
+      color: #111827;
+      margin-bottom: 10px;
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-hanzi {
+      font-size: 4.5rem;
+      color: #111827;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    /* 變調答案揭曉區 */
+    .answer-area {
+      width: 100%;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reveal-btn {
+      border: 2px solid #90caf9;
+      background: #e3f2fd;
+      color: #1565c0;
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .reveal-btn:hover {
+      background: #bbdefb;
+    }
+
+    .answer-box {
+      display: none;
+      width: 100%;
+      background: #fff8e1;
+      border: 2px dashed #ffb300;
+      border-radius: 16px;
+      padding: 12px 16px;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .answer-box.show {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .answer-reading {
+      font-size: 2.1rem;
+      color: #d84315;
+      margin-bottom: 4px;
+    }
+
+    .answer-rule {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #5d4037;
+    }
+
+    .tag-sandhi {
+      display: inline-block;
+      background: #ffe0b2;
+      color: #bf360c;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+      font-size: 0.9rem;
+    }
+
+    .tag-half {
+      display: inline-block;
+      background: #c8e6c9;
+      color: #1b5e20;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+      font-size: 0.9rem;
+    }
+
+    /* 底部操作列（洗牌・撤銷・抽取 + 聲音 + 全螢幕） */
+    .bottom-dock {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      border-top: 3px solid #ffe082;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .dock-side {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 110px;
+    }
+
+    .dock-side.right {
+      justify-content: flex-end;
+    }
+
+    .dock-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 30px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 2px;
+      color: #ffffff;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-shuffle {
+      background: var(--mint);
+      box-shadow: 0 4px 0 var(--mint-dark);
+    }
+
+    .btn-undo {
+      background: #ffb74d;
+      box-shadow: 0 4px 0 #e68a00;
+    }
+
+    .btn-draw {
+      background: var(--primary);
+      box-shadow: 0 4px 0 var(--primary-dark);
+      min-width: 136px;
+    }
+
+    .icon-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #f1f5f9;
+      border-color: #90caf9;
+    }
+
+    /* 響應式調整（平板與窄螢幕） */
+    @media (max-width: 820px) {
+      .stage {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .deck-wrapper {
+        height: 220px;
+      }
+      .deck-layer, .deck-top {
+        height: 200px;
+      }
+      .card-pinyin {
+        font-size: 2.9rem;
+      }
+      .card-hanzi {
+        font-size: 3.6rem;
+      }
+      .bottom-dock {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .dock-side {
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部列 -->
+  <header class="top-bar">
+    <div class="title-group">
+      <div class="title-icon">🎴</div>
+      <div class="title-text">
+        <h1>普通話第三聲變調抽卡樂園</h1>
+        <p>小學三年級・二字詞語朗讀練習</p>
+      </div>
+    </div>
+
+    <div class="level-tabs">
+      <button class="level-btn active" id="tab-l1" onclick="switchLevel(1)">⭐ 第一關（容易）</button>
+      <button class="level-btn hard" id="tab-l2" onclick="switchLevel(2)">🌟 第二關（挑戰）</button>
+    </div>
+  </header>
+
+  <!-- 規則小提示 -->
+  <div class="tip-banner" id="tip-banner">
+    <div id="tip-text">
+      <strong>第一關口訣：</strong>兩個第三聲相連，前一個字變讀<strong>第二聲</strong>！
+    </div>
+    <div class="progress-pill" id="progress-pill">剩餘卡片：16 / 16</div>
+  </div>
+
+  <!-- 抽卡主舞台 -->
+  <main class="stage">
+    <!-- 左側牌疊 -->
+    <section class="deck-wrapper" id="deck-wrapper">
+      <div class="deck-layer layer-3" id="layer-3"></div>
+      <div class="deck-layer layer-2" id="layer-2"></div>
+      <div class="notebook-card deck-top" id="deck-top" onclick="drawCard()" title="點擊抽取一張詞語卡">
+        <div class="spiral-holes" id="holes-left"></div>
+        <div class="deck-badge">
+          <span class="big-emoji" id="deck-emoji">📒</span>
+          <div class="deck-label" id="deck-label">點我抽卡！</div>
+          <div class="deck-sub" id="deck-sub">也可以按「抽取」或空白鍵</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側抽出詞卡 -->
+    <section class="drawn-wrapper">
+      <div class="notebook-card drawn-card" id="drawn-card">
+        <div class="spiral-holes" id="holes-right"></div>
+
+        <!-- 尚未抽卡的預設畫面 -->
+        <div class="placeholder-state" id="placeholder-state">
+          <span>✨</span>
+          請點擊左邊的詞語牌疊<br />或按下方的「抽取」開始練習！
+        </div>
+
+        <!-- 已抽出的詞語內容 -->
+        <div id="card-content" style="display:none; width:100%;">
+          <div class="card-pinyin pinyin" id="card-pinyin"></div>
+          <div class="card-hanzi hanzi" id="card-hanzi"></div>
+          <div class="answer-area">
+            <button class="reveal-btn" id="reveal-btn" onclick="toggleAnswer()">👀 顯示變調讀音</button>
+            <div class="answer-box" id="answer-box">
+              <div class="answer-reading pinyin" id="answer-reading"></div>
+              <div class="answer-rule" id="answer-rule"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部操作列 -->
+  <footer class="bottom-dock">
+    <div class="dock-side">
+      <button class="icon-btn" id="btn-reset" onclick="resetCurrentLevel()" title="重新開始本關">🔄</button>
+    </div>
+
+    <div class="dock-center">
+      <button class="action-btn btn-shuffle" id="btn-shuffle" onclick="shuffleDeck()">洗牌</button>
+      <button class="action-btn btn-undo" id="btn-undo" onclick="undoDraw()" disabled>撤銷</button>
+      <button class="action-btn btn-draw" id="btn-draw" onclick="drawCard()">抽取</button>
+    </div>
+
+    <div class="dock-side right">
+      <button class="icon-btn" id="btn-sound" onclick="toggleSound()" title="開啟或關閉音效">🔊</button>
+      <button class="icon-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="全螢幕顯示">⛶</button>
+    </div>
+  </footer>
+
+  <script>
+    // 第一關（較容易）：16 張純「三聲＋三聲」二字詞語
+    const LEVEL_1_CARDS = [
+      { word: "粉筆", orig: "fěn bǐ", actual: "fén bǐ", type: "sandhi", rule: "三聲＋三聲 → 前字「粉」變讀第二聲" },
+      { word: "你好", orig: "nǐ hǎo", actual: "ní hǎo", type: "sandhi", rule: "三聲＋三聲 → 前字「你」變讀第二聲" },
+      { word: "水果", orig: "shuǐ guǒ", actual: "shuí guǒ", type: "sandhi", rule: "三聲＋三聲 → 前字「水」變讀第二聲" },
+      { word: "老鼠", orig: "lǎo shǔ", actual: "láo shǔ", type: "sandhi", rule: "三聲＋三聲 → 前字「老」變讀第二聲" },
+      { word: "雨傘", orig: "yǔ sǎn", actual: "yú sǎn", type: "sandhi", rule: "三聲＋三聲 → 前字「雨」變讀第二聲" },
+      { word: "手錶", orig: "shǒu biǎo", actual: "shóu biǎo", type: "sandhi", rule: "三聲＋三聲 → 前字「手」變讀第二聲" },
+      { word: "可以", orig: "kě yǐ", actual: "ké yǐ", type: "sandhi", rule: "三聲＋三聲 → 前字「可」變讀第二聲" },
+      { word: "洗臉", orig: "xǐ liǎn", actual: "xí liǎn", type: "sandhi", rule: "三聲＋三聲 → 前字「洗」變讀第二聲" },
+      { word: "小狗", orig: "xiǎo gǒu", actual: "xiáo gǒu", type: "sandhi", rule: "三聲＋三聲 → 前字「小」變讀第二聲" },
+      { word: "草稿", orig: "cǎo gǎo", actual: "cáo gǎo", type: "sandhi", rule: "三聲＋三聲 → 前字「草」變讀第二聲" },
+      { word: "勇敢", orig: "yǒng gǎn", actual: "yóng gǎn", type: "sandhi", rule: "三聲＋三聲 → 前字「勇」變讀第二聲" },
+      { word: "表演", orig: "biǎo yǎn", actual: "biáo yǎn", type: "sandhi", rule: "三聲＋三聲 → 前字「表」變讀第二聲" },
+      { word: "廣場", orig: "guǎng chǎng", actual: "guáng chǎng", type: "sandhi", rule: "三聲＋三聲 → 前字「廣」變讀第二聲" },
+      { word: "理想", orig: "lǐ xiǎng", actual: "lí xiǎng", type: "sandhi", rule: "三聲＋三聲 → 前字「理」變讀第二聲" },
+      { word: "打掃", orig: "dǎ sǎo", actual: "dá sǎo", type: "sandhi", rule: "三聲＋三聲 → 前字「打」變讀第二聲" },
+      { word: "海島", orig: "hǎi dǎo", actual: "hái dǎo", type: "sandhi", rule: "三聲＋三聲 → 前字「海」變讀第二聲" }
+    ];
+
+    // 第二關（較難）：16 張混合二字詞語（三聲＋三聲 vs 三聲＋非三聲）
+    const LEVEL_2_CARDS = [
+      { word: "展覽", orig: "zhǎn lǎn", actual: "zhán lǎn", type: "sandhi", rule: "三聲＋三聲 → 前字「展」變讀第二聲" },
+      { word: "選舉", orig: "xuǎn jǔ", actual: "xuán jǔ", type: "sandhi", rule: "三聲＋三聲 → 前字「選」變讀第二聲" },
+      { word: "管理", orig: "guǎn lǐ", actual: "guán lǐ", type: "sandhi", rule: "三聲＋三聲 → 前字「管」變讀第二聲" },
+      { word: "語法", orig: "yǔ fǎ", actual: "yú fǎ", type: "sandhi", rule: "三聲＋三聲 → 前字「語」變讀第二聲" },
+      { word: "廠長", orig: "chǎng zhǎng", actual: "cháng zhǎng", type: "sandhi", rule: "三聲＋三聲 → 前字「廠」變讀第二聲" },
+      { word: "演講", orig: "yǎn jiǎng", actual: "yán jiǎng", type: "sandhi", rule: "三聲＋三聲 → 前字「演」變讀第二聲" },
+      { word: "洗澡", orig: "xǐ zǎo", actual: "xí zǎo", type: "sandhi", rule: "三聲＋三聲 → 前字「洗」變讀第二聲" },
+      { word: "手指", orig: "shǒu zhǐ", actual: "shóu zhǐ", type: "sandhi", rule: "三聲＋三聲 → 前字「手」變讀第二聲" },
+      { word: "老師", orig: "lǎo shī", actual: "lǎo shī", type: "half", rule: "三聲＋第一聲 → 前字「老」讀半上，不變第二聲" },
+      { word: "火車", orig: "huǒ chē", actual: "huǒ chē", type: "half", rule: "三聲＋第一聲 → 前字「火」讀半上，不變第二聲" },
+      { word: "語言", orig: "yǔ yán", actual: "yǔ yán", type: "half", rule: "三聲＋第二聲 → 前字「語」讀半上，不變第二聲" },
+      { word: "旅遊", orig: "lǚ yóu", actual: "lǚ yóu", type: "half", rule: "三聲＋第二聲 → 前字「旅」讀半上，不變第二聲" },
+      { word: "朗讀", orig: "lǎng dú", actual: "lǎng dú", type: "half", rule: "三聲＋第二聲 → 前字「朗」讀半上，不變第二聲" },
+      { word: "準備", orig: "zhǔn bèi", actual: "zhǔn bèi", type: "half", rule: "三聲＋第四聲 → 前字「準」讀半上，不變第二聲" },
+      { word: "感謝", orig: "gǎn xiè", actual: "gǎn xiè", type: "half", rule: "三聲＋第四聲 → 前字「感」讀半上，不變第二聲" },
+      { word: "禮貌", orig: "lǐ mào", actual: "lǐ mào", type: "half", rule: "三聲＋第四聲 → 前字「禮」讀半上，不變第二聲" }
+    ];
+
+    let currentLevel = 1;
+    let deck = [];
+    let history = [];
+    let soundOn = true;
+    let answerVisible = false;
+
+    // 簡易清脆音效（免外部音檔）
+    let audioCtx = null;
+    function playSound(kind) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (kind === "draw") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (kind === "shuffle") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.setValueAtTime(460, now + 0.08);
+          osc.frequency.setValueAtTime(580, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (kind === "undo") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (kind === "reveal") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) {
+        // 忽略不支援音效的環境
+      }
+    }
+
+    // 繪製筆記本上方裝訂孔
+    function renderHoles(containerId, count) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement("span");
+        dot.className = "hole";
+        el.appendChild(dot);
+      }
+    }
+
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getSourceCards() {
+      return currentLevel === 1 ? LEVEL_1_CARDS : LEVEL_2_CARDS;
+    }
+
+    function switchLevel(level) {
+      currentLevel = level;
+      document.getElementById("tab-l1").classList.toggle("active", level === 1);
+      document.getElementById("tab-l2").classList.toggle("active", level === 2);
+
+      const banner = document.getElementById("tip-banner");
+      const tipText = document.getElementById("tip-text");
+      if (level === 1) {
+        banner.classList.remove("hard-mode");
+        tipText.innerHTML = "<strong>第一關口訣：</strong>兩個第三聲相連，前一個字變讀<strong>第二聲</strong>！";
+      } else {
+        banner.classList.add("hard-mode");
+        tipText.innerHTML = "<strong>第二關口訣：</strong>三聲＋三聲 → <strong>前字變第二聲</strong>；三聲＋第一／二／四聲 → <strong>前字讀半上</strong>！";
+      }
+
+      resetCurrentLevel();
+    }
+
+    function resetCurrentLevel() {
+      deck = fisherYatesShuffle(getSourceCards());
+      history = [];
+      answerVisible = false;
+      updateUI(false);
+    }
+
+    function shuffleDeck() {
+      // 將已抽出的卡全部收回重新洗牌
+      deck = fisherYatesShuffle(getSourceCards());
+      history = [];
+      answerVisible = false;
+      playSound("shuffle");
+
+      const wrapper = document.getElementById("deck-wrapper");
+      wrapper.classList.remove("shuffling");
+      void wrapper.offsetWidth;
+      wrapper.classList.add("shuffling");
+
+      updateUI(false);
+    }
+
+    function drawCard() {
+      if (deck.length === 0) return;
+      const card = deck.pop();
+      history.push(card);
+      answerVisible = false;
+      playSound("draw");
+      updateUI(true);
+    }
+
+    function undoDraw() {
+      if (history.length === 0) return;
+      const last = history.pop();
+      deck.push(last);
+      answerVisible = false;
+      playSound("undo");
+      updateUI(false);
+    }
+
+    function toggleAnswer() {
+      if (history.length === 0) return;
+      answerVisible = !answerVisible;
+      if (answerVisible) playSound("reveal");
+      renderAnswerArea();
+    }
+
+    function renderAnswerArea() {
+      const current = history[history.length - 1];
+      const box = document.getElementById("answer-box");
+      const btn = document.getElementById("reveal-btn");
+      if (!current) return;
+
+      const readingEl = document.getElementById("answer-reading");
+      const ruleEl = document.getElementById("answer-rule");
+
+      readingEl.textContent = current.actual;
+      const badge = current.type === "sandhi"
+        ? '<span class="tag-sandhi">變第二聲</span>'
+        : '<span class="tag-half">前字讀半上</span>';
+      ruleEl.innerHTML = badge + current.rule;
+
+      if (answerVisible) {
+        box.classList.add("show");
+        btn.textContent = "🙈 隱藏變調讀音";
+      } else {
+        box.classList.remove("show");
+        btn.textContent = "👀 顯示變調讀音";
+      }
+    }
+
+    function updateUI(animatePop) {
+      const total = getSourceCards().length;
+      document.getElementById("progress-pill").textContent = `剩餘卡片：${deck.length} / ${total}`;
+
+      // 更新左側牌疊厚度與提示
+      const deckTop = document.getElementById("deck-top");
+      const layer2 = document.getElementById("layer-2");
+      const layer3 = document.getElementById("layer-3");
+      const deckEmoji = document.getElementById("deck-emoji");
+      const deckLabel = document.getElementById("deck-label");
+      const deckSub = document.getElementById("deck-sub");
+
+      layer2.style.display = deck.length >= 2 ? "block" : "none";
+      layer3.style.display = deck.length >= 5 ? "block" : "none";
+
+      if (deck.length === 0) {
+        deckTop.classList.add("empty");
+        deckEmoji.textContent = "🎉";
+        deckLabel.textContent = "全部抽完啦！";
+        deckSub.textContent = "按「洗牌」可以再玩一次";
+      } else {
+        deckTop.classList.remove("empty");
+        deckEmoji.textContent = "📒";
+        deckLabel.textContent = "點我抽卡！";
+        deckSub.textContent = "也可以按「抽取」或空白鍵";
+      }
+
+      // 更新按鈕狀態
+      document.getElementById("btn-draw").disabled = deck.length === 0;
+      document.getElementById("btn-undo").disabled = history.length === 0;
+
+      // 更新右側詞卡
+      const placeholder = document.getElementById("placeholder-state");
+      const content = document.getElementById("card-content");
+      const drawnCard = document.getElementById("drawn-card");
+
+      if (history.length === 0) {
+        placeholder.style.display = "block";
+        content.style.display = "none";
+      } else {
+        const current = history[history.length - 1];
+        placeholder.style.display = "none";
+        content.style.display = "block";
+
+        document.getElementById("card-pinyin").textContent = current.orig;
+        document.getElementById("card-hanzi").textContent = current.word;
+        renderAnswerArea();
+
+        if (animatePop) {
+          drawnCard.classList.remove("pop");
+          void drawnCard.offsetWidth;
+          drawnCard.classList.add("pop");
+        }
+      }
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("btn-sound").textContent = soundOn ? "🔊" : "🔇";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // 空白鍵快速抽卡
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && e.target.tagName !== "BUTTON") {
+        e.preventDefault();
+        drawCard();
+      }
+    });
+
+    // 初始化
+    renderHoles("holes-left", 10);
+    renderHoles("holes-right", 11);
+    resetCurrentLevel();
+  </script>
+</body>
+</html>
+```
